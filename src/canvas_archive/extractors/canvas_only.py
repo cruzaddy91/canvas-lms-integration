@@ -184,8 +184,10 @@ class CanvasOnlyExtractor:
             name_buckets[key] = name_buckets.get(key, 0) + 1
 
         counts: dict[str, int] = {}
-        written_names: list[str] = []
+        delivered: list[str] = []
         blank = 0
+        file_errors = 0
+        content_found = False
         for a in assignments:
             group_id = getattr(a, "assignment_group_id", None)
             group_name = groups.get(group_id, "_ungrouped")
@@ -247,8 +249,15 @@ class CanvasOnlyExtractor:
             write_text(assignment_dir / filename, text)
             counts[group_name] = counts.get(group_name, 0) + 1
             result.assignments_written += 1
-            written_names.append(a.name)
-            blank += PLACEHOLDER in text
+            # Writing a file is not delivery. An attachment that failed to download
+            # leaves the assignment incomplete, so it stays out of the delivered list.
+            errors = dl_err + ex_err
+            file_errors += errors
+            if not errors:
+                delivered.append(a.name)
+            is_blank = PLACEHOLDER in text
+            blank += is_blank
+            content_found = content_found or not is_blank or n_dl + n_ex > 0
             if enriched:
                 result.assignments_enriched += 1
             result.canvas_files_downloaded += n_dl
@@ -256,12 +265,21 @@ class CanvasOnlyExtractor:
             result.canvas_file_errors += dl_err + ex_err
             result.external_starters_downloaded += n_ex
 
+        # One blank description is normal in Canvas. A whole course of them means nothing
+        # was archived, unless the profile says the content lives on a course site.
+        if not content_found and not profile.get("external_site"):
+            delivered = []
+        notes = []
+        if blank:
+            notes.append(f"{blank} with no description in Canvas")
+        if file_errors:
+            notes.append(f"{file_errors} failed file downloads")
         result.sources.append(
             SourceReport(
                 name="canvas_api",
                 expected=[a.name for a in assignments],
-                delivered=written_names,
-                detail=f"{blank} with no description in Canvas" if blank else "",
+                delivered=delivered,
+                detail=", ".join(notes),
             )
         )
         result.extract_duration_ms = ext_timer.latency_ms()

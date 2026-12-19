@@ -8,6 +8,8 @@ Source: [`reconcile.py`](../src/canvas_archive/reconcile.py)
 
 Each source reports two lists, the items it was expected to supply and the items it did supply. The expected list for an outside site comes from the profile. Every assignment whose name matches one of the profile's patterns is a promise.
 
+For Canvas itself, every listed assignment is a promise. An assignment whose attachment failed to download counts as missing, even though its file was written. A course where every description is blank delivers nothing, unless its profile names a course site.
+
 ```text
 missing  = multiset(expected) - multiset(delivered)
 
