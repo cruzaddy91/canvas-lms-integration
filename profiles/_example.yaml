@@ -1,0 +1,13 @@
+# Copy to <slug>.yaml and edit. Files starting with "_" are ignored.
+canvas_id: 1001
+slug_kebab: cs-306-algorithms
+strategy: external_site
+
+external_site:
+  base_url: https://courses.example.edu/cs306/
+  required: true            # false: report a shortfall as DEGRADED instead of failing
+  js_render_fallback: false # true: use headless Chrome when pages are built in the browser
+  assignment_patterns:
+    - regex: "^lab(\\d+)$"
+      candidates: ["labs/lab{n}/index.html", "labs/lab{n}/lab{n}.pdf"]
+      starters: ["labs/lab{n}/lab{n}.tar"]

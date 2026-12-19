@@ -1,0 +1,21 @@
+.env
+.env.*
+.venv/
+__pycache__/
+*.pyc
+.DS_Store
+
+# Terraform
+infra/.terraform/
+infra/*.tfstate
+infra/*.tfstate.*
+infra/crash.log
+infra/crash.*.log
+infra/courses.auto.tfvars.json
+
+# Real course profiles stay private
+profiles/*.yaml
+!profiles/_example.yaml
+.pytest_cache/
+.ruff_cache/
+*.egg-info/

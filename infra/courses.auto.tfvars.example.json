@@ -1,0 +1,10 @@
+{
+  "courses": {
+    "cs-301-artificial-intelligence": {
+      "canvas_id": 1001,
+      "code": "CS-301-01",
+      "name": "Artificial Intelligence",
+      "term": "25SP"
+    }
+  }
+}
